@@ -6,6 +6,7 @@ import { INTRO } from '../../config/effects';
 import { cameraKick } from '../../lib/cameraKick';
 import { clamp } from '../../lib/easing';
 import { createTrackPose, sampleTrack } from '../../lib/track';
+import { terrainHeightAt } from '../../lib/world';
 import { finishIntro, intro, introEase, isIntroActive, tickIntro } from '../../lib/intro';
 import { getRide } from '../../hooks/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -244,6 +245,12 @@ export function CameraRig() {
         THREE.MathUtils.damp(lookTarget.z, _aim.z, blended.targetLambda, dt),
       );
     }
+
+    // Keep the camera above terrain so it never clips into hills/mountains.
+    const minCamY = terrainHeightAt(camera.position.x, camera.position.z) + 2.4;
+    if (camera.position.y < minCamY) camera.position.y = minCamY;
+    const minAimY = terrainHeightAt(lookTarget.x, lookTarget.z) + 1.2;
+    if (lookTarget.y < minAimY) lookTarget.y = minAimY;
 
     camera.lookAt(lookTarget);
 
