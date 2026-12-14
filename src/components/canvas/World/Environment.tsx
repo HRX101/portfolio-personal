@@ -33,8 +33,6 @@ const RINGS: readonly RingSpec[] = [
 function buildRing(spec: RingSpec, center: THREE.Vector3): THREE.BufferGeometry | null {
   const rand = makeRandom(spec.seed);
   const base = new THREE.Color(spec.color);
-  const snow = new THREE.Color('#dce6ff');
-  const rock = new THREE.Color('#5a5f86');
   const parts: THREE.BufferGeometry[] = [];
 
   for (let i = 0; i < spec.segments; i++) {
@@ -43,72 +41,27 @@ function buildRing(spec: RingSpec, center: THREE.Vector3): THREE.BufferGeometry 
     const x = center.x + Math.cos(angle) * radius;
     const z = center.z + Math.sin(angle) * radius;
 
-    const height = 46 + rand() * 96 + fbm2(x * 0.008, z * 0.008, 3, spec.seed) * 34;
+    const height =
+      46 + rand() * 96 + fbm2(x * 0.008, z * 0.008, 3, spec.seed) * 34;
     const baseRadius = 26 + rand() * 44;
 
-    const geo = new THREE.ConeGeometry(baseRadius, height, 7, 4);
-    // Naturalize silhouette: slight lean + non-uniform scale.
-    geo.scale(1 + (rand() - 0.5) * 0.25, 1, 0.9 + rand() * 0.3);
-    geo.rotateY(rand() * Math.PI * 2);
-    geo.rotateZ((rand() - 0.5) * 0.12);
-
-    const pos = geo.getAttribute('position');
-    // Jitter vertices for rocky, less-perfect peaks.
-    for (let v = 0; v < pos.count; v++) {
-      const y = pos.getY(v);
-      const t = Math.max(0, Math.min(1, y / height));
-      const n = (fbm2((x + pos.getX(v)) * 0.05, (z + pos.getZ(v)) * 0.05, 2, spec.seed + v) - 0.5);
-      const jag = (1 - t) * baseRadius * 0.08 * n;
-      pos.setX(v, pos.getX(v) + jag);
-      pos.setZ(v, pos.getZ(v) + jag);
-      pos.setY(v, y + n * (2 + t * 3));
-    }
-    geo.computeVertexNormals();
+    const geo = new THREE.ConeGeometry(baseRadius, height, 5, 1);
     geo.translate(0, height / 2, 0);
     const groundY = terrainHeightAt(x, z);
     geo.translate(x, groundY - 3, z);
 
-    // Height-based color: dark base, rocky mid, cool snow cap.
-    const shade = 0.82 + rand() * 0.32;
-    const count = pos.count;
+    // Slight per-peak shade variation gives the ring depth once fog flattens it.
+    const shade = 0.82 + rand() * 0.36;
+    const color = base.clone().multiplyScalar(shade);
+    const count = geo.getAttribute('position').count;
     const colors = new Float32Array(count * 3);
-    const c = new THREE.Color();
     for (let v = 0; v < count; v++) {
-      const yLocal = (pos.getY(v) - (groundY - 3)) / Math.max(height, 1);
-      if (yLocal < 0.45) c.copy(base).multiplyScalar(shade * (0.75 + yLocal * 0.35));
-      else if (yLocal < 0.75) c.copy(rock).lerp(base, 0.35).multiplyScalar(shade * (0.9 + (yLocal - 0.45) * 0.3));
-      else c.copy(rock).lerp(snow, Math.min(1, (yLocal - 0.75) / 0.25)).multiplyScalar(shade);
-      // subtle depth variation
-      const d = 0.92 + (Math.sin(v * 12.9898 + i * 78.233) * 43758.5453 % 1) * 0.12;
-      colors[v * 3] = c.r * d;
-      colors[v * 3 + 1] = c.g * d;
-      colors[v * 3 + 2] = c.b * d;
+      colors[v * 3] = color.r;
+      colors[v * 3 + 1] = color.g;
+      colors[v * 3 + 2] = color.b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     parts.push(geo);
-
-    // Foothill for depth (cheaper than another full peak).
-    if (rand() > 0.45) {
-      const fh = height * (0.28 + rand() * 0.22);
-      const fr = baseRadius * (0.55 + rand() * 0.35);
-      const fg = new THREE.ConeGeometry(fr, fh, 6, 2);
-      fg.scale(1.1, 1, 0.9);
-      fg.rotateY(rand() * Math.PI * 2);
-      fg.translate(0, fh / 2, 0);
-      const ox = (rand() - 0.5) * baseRadius * 0.9;
-      const oz = (rand() - 0.5) * baseRadius * 0.9;
-      const fy = terrainHeightAt(x + ox, z + oz);
-      fg.translate(x + ox, fy - 2.5, z + oz);
-      const fpos = fg.getAttribute('position');
-      const fcolors = new Float32Array(fpos.count * 3);
-      for (let v = 0; v < fpos.count; v++) {
-        const yl = (fpos.getY(v) - (fy - 2.5)) / Math.max(fh, 1);
-        c.copy(base).lerp(rock, yl * 0.35).multiplyScalar(shade * (0.72 + yl * 0.2));
-        fcolors[v * 3] = c.r; fcolors[v * 3 + 1] = c.g; fcolors[v * 3 + 2] = c.b;
-      }
-      fg.setAttribute('color', new THREE.BufferAttribute(fcolors, 3));
-      parts.push(fg);
-    }
   }
 
   const merged = mergeGeometries(parts, false);
