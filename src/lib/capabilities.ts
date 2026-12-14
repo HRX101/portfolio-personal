@@ -256,20 +256,27 @@ export function recommendQuality(
  * 1. Explicit user preference (force 2D / force 3D).
  * 2. No WebGL -> 2D.
  * 3. Reduced motion -> 2D (vestibular safety).
- * 4. Low-end device + reduced data -> 2D (performance safety).
+ * 4. Low-end *desktop* device + reduced data -> 2D (performance safety).
  * 5. Otherwise -> 3D.
+ *
+ * Mobile deliberately skips rule 4: a phone with data-saver enabled still gets
+ * the 3D ride, because the quality table already caps it at MEDIUM/LOW and the
+ * PerfGovernor can step down or offer 2D if the frame rate actually collapses.
+ * Falling back to 2D up front would hide the experience from the devices most
+ * likely to want it.
  */
 export function decideMode(
   webgl: boolean,
   reducedMotion: boolean,
   reducedData: boolean,
   lowEnd: boolean,
+  isMobile = false,
 ): ExperienceMode {
   if (force2D()) return '2D';
   if (force3D()) return '3D';
   if (!webgl) return '2D';
   if (reducedMotion) return '2D';
-  if (lowEnd && reducedData) return '2D';
+  if (!isMobile && lowEnd && reducedData) return '2D';
   return '3D';
 }
 
@@ -294,7 +301,7 @@ export function detectCapabilities(
     typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
   const lowEnd = device.tier === 'low' || isSoftwareRenderer(renderer);
-  const mode = decideMode(webgl, reducedMotion, reducedData, lowEnd);
+  const mode = decideMode(webgl, reducedMotion, reducedData, lowEnd, device.isMobile || isTouch);
   const recommendedQuality = recommendQuality(device, reducedMotion, reducedData);
 
   return {

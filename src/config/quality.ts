@@ -59,6 +59,8 @@ export interface WorldComplexity {
   haze: number;
   /** Terrain noise octaves. */
   terrainOctaves: number;
+  /** Animated city/sky life (towers, drones, traffic, stars, train). 0 = off. */
+  ambientLife: number;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -84,6 +86,10 @@ export interface QualitySettings {
   readonly cursorEffects: boolean;
   /** Loader-and-glide intro sequence on first visit of a session. */
   readonly intro: boolean;
+  /** Animated towers/vehicles/sky life beside the road. */
+  readonly ambientLife: boolean;
+  /** Target fps for ambient-life ticking (0 = no ambient tick). */
+  readonly ambientFps: number;
 
   /**
    * Multiplier on every pooled particle budget (dust pool, trail ring buffer).
@@ -115,6 +121,8 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
     cameraKick: true,
     cursorEffects: true,
     intro: true,
+    ambientLife: true,
+    ambientFps: 30,
     particles: 1,
     render: { dpr: [1, 1.75], shadows: true, antialias: true, terrainSegments: 190 },
     world: {
@@ -125,6 +133,7 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
       mountainSegments: 96,
       haze: 7,
       terrainOctaves: 5,
+      ambientLife: 1,
     },
   },
 
@@ -137,6 +146,8 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
     cameraKick: true,
     cursorEffects: false,
     intro: true,
+    ambientLife: true,
+    ambientFps: 30,
     particles: 0.5,
     render: { dpr: [1, 1.6], shadows: false, antialias: true, terrainSegments: 140 },
     world: {
@@ -147,22 +158,12 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
       mountainSegments: 64,
       haze: 5,
       terrainOctaves: 4,
+      ambientLife: 0.65,
     },
   },
 
   LOW: {
     level: 'LOW',
-    /*
-     * Every Phase 5 effect is off here.
-     *
-     * An earlier draft kept the trail on LOW with the argument that it is "only two
-     * draw calls" — but the ribbon rewrites a 96-vertex position buffer plus two
-     * derived attributes and re-uploads both every frame, so the draw-call count
-     * was the wrong metric: the cost is the buffer upload and the additive
-     * overdraw, both of which are exactly what a low-end machine cannot absorb.
-     * LOW is also the tier the LOW is reached on when no GPU is available at all,
-     * so it needs to be genuinely cheap rather than cheap-looking.
-     */
     bloom: false,
     trail: false,
     dust: false,
@@ -170,6 +171,8 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
     cameraKick: false,
     cursorEffects: false,
     intro: false,
+    ambientLife: false,
+    ambientFps: 0,
     particles: 0,
     render: { dpr: [1, 1.25], shadows: false, antialias: false, terrainSegments: 96 },
     world: {
@@ -180,6 +183,7 @@ export const QUALITY_LEVELS_TABLE: Record<QualityLevel, QualitySettings> = {
       mountainSegments: 40,
       haze: 3,
       terrainOctaves: 3,
+      ambientLife: 0,
     },
   },
 };

@@ -155,9 +155,8 @@ function TrailRibbon({ points }: { points: number }) {
       side: THREE.DoubleSide,
     });
 
-    // Hoisted out of the frame loop: allocating a colour per frame to read three
-    // numbers from it is exactly the mistake this file is otherwise about.
-    const tint = new THREE.Color(COLORS.accent);
+    // Dim red tail-light trail (kept subtle so it reads as a brake/tail glow, not a beam).
+    const tint = new THREE.Color('#ff4a3a');
 
     // The attribute objects are captured here rather than looked up through
     // `geometry.attributes` every frame. Both are true `Float32Array`s that live
@@ -514,13 +513,12 @@ function HeadlightRig() {
 
   const assets = useMemo(() => {
     /* --- beam ------------------------------------------------------ */
-    // Cone authored along +Y by three, then translated so its apex sits at the
-    // group origin, then rotated so it opens along +Z — the bike's direction of
-    // travel. Doing the rotation on the geometry rather than the mesh keeps the
-    // per-frame work down to a single yaw.
+    // Cone authored along +Y by three, translated so apex sits at origin (volume
+    // extends along -Y), then rotated -90deg around X so it opens along +Z (the
+    // bike/model forward direction; front axle is at +Z in motorcycle.ts).
     const geometry = new THREE.ConeGeometry(HEADLIGHT.spread, HEADLIGHT.length, 20, 1, true);
     geometry.translate(0, -HEADLIGHT.length / 2, 0);
-    geometry.rotateX(Math.PI / 2);
+    geometry.rotateX(-Math.PI / 2);
     // Additive and open-ended, so there is no visible cap and no depth write.
     const material = new THREE.MeshBasicMaterial({
       color: new THREE.Color(COLORS.lampHead),
@@ -658,20 +656,102 @@ function CameraKickRig() {
 /* Roots                                                                       */
 /* ========================================================================== */
 
+/* ========================================================================== */
+/* Speed streaks                                                               */
+/* ========================================================================== */
+
+function SpeedStreaks() {
+  const quality = getQuality();
+  if (!quality.cameraKick) return null;
+  const count = Math.max(8, Math.round(28 * quality.particles));
+  return <SpeedStreaksRig count={count} />;
+}
+
+function SpeedStreaksRig({ count }: { count: number }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const rand = (i: number) => {
+    const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const state = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const vel = new Float32Array(count);
+    const len = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (rand(i * 3) - 0.5) * 2.6;
+      pos[i * 3 + 1] = 0.5 + rand(i * 3 + 1) * 1.8;
+      pos[i * 3 + 2] = -2 + rand(i * 3 + 2) * 8;
+      vel[i] = 10 + rand(i + 100) * 18;
+      len[i] = 0.4 + rand(i + 200) * 0.9;
+    }
+    return { pos, vel, len };
+  }, [count]);
+
+  const mat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#b8f7ff',
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    [],
+  );
+  const geo = useMemo(() => new THREE.BoxGeometry(0.025, 0.025, 1), []);
+
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
+
+  useFrame((_, rawDelta) => {
+    const m = mesh.current;
+    if (!m) return;
+    const dt = Math.min(rawDelta, 1 / 20);
+    const sf = getRide().speedFactor;
+    const visible = sf > 0.08;
+    m.visible = visible;
+    mat.opacity = Math.min(0.55, sf * 0.75);
+    if (!visible) return;
+
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      state.pos[i3 + 2] = (state.pos[i3 + 2] ?? 0) - (state.vel[i] ?? 12) * dt * (0.6 + sf * 1.8);
+      if ((state.pos[i3 + 2] ?? 0) < -5) {
+        const r = (n: number) => {
+          const x = Math.sin(n * 127.1 + state.pos[i3 + 2]! * 0.1) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        state.pos[i3] = (r(i * 7 + 1) - 0.5) * 2.8;
+        state.pos[i3 + 1] = 0.45 + r(i * 7 + 2) * 1.9;
+        state.pos[i3 + 2] = 4 + r(i * 7 + 3) * 4;
+        state.vel[i] = 10 + r(i * 7 + 4) * 18;
+        state.len[i] = 0.4 + r(i * 7 + 5) * 0.9;
+      }
+      dummy.position.set(state.pos[i3] ?? 0, state.pos[i3 + 1] ?? 1, state.pos[i3 + 2] ?? 0);
+      dummy.scale.set(1, 1, (state.len[i] ?? 0.6) * (0.5 + sf * 1.6));
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  });
+
+  return <instancedMesh ref={mesh} args={[geo, mat, count]} frustumCulled={false} />;
+}
+
 /**
  * Bike-parented effects, mounted inside the bike's root group.
  *
- * Only the headlight lives here. It is authored in bike-local space — a fixed
- * offset from the frame — so riding on the group is exactly what makes it track
- * the bike without a per-frame transform of its own. The camera kick rides along
- * too, but it is transform-independent: it writes scalars into the shared channel
- * that `CameraRig` reads, and the rig lives outside the bike entirely.
+ * Headlight and speed streaks are authored in bike-local space so they track
+ * the bike without per-frame world transforms. Camera kick writes scalars into
+ * the shared channel that `CameraRig` reads.
  */
 export function BikeEffects() {
   return (
     <>
       <Headlight />
       <CameraKick />
+      <SpeedStreaks />
     </>
   );
 }

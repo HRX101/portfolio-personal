@@ -209,7 +209,7 @@ export interface MotorcycleUserData {
   rearWheel: THREE.Group;
   /** Steering assembly: bars + fork + front wheel (rotation.y). */
   handlebar: THREE.Group;
-  /** Alias of `handlebar` — the raked steering pivot. */
+  /** Alias of `handlebar` �?" the raked steering pivot. */
   steer: THREE.Group;
   /** The telescopic fork (child of the steering pivot). */
   fork: THREE.Group;
@@ -221,13 +221,15 @@ export interface MotorcycleUserData {
   wheelGroups: [THREE.Group, THREE.Group];
   /** Inner body group that carries the steering lean (rotation.z). */
   body: THREE.Group;
+  /** Side stand (visible when parked). */
+  sideStand: THREE.Group;
   /** Rolling radius of each wheel, for speed -> angular velocity. */
   frontWheelRadius: number;
   rearWheelRadius: number;
   /* ---------------- PHASE 2 additions ---------------- */
   /** Shared material set, so `setBikeColors` can retint without traversal. */
   mats: BikeMaterials;
-  /** Decal materials showing the badge — `setBikeLogo` swaps their maps. */
+  /** Decal materials showing the badge �?" `setBikeLogo` swaps their maps. */
   logoMats: THREE.MeshStandardMaterial[];
   /** The currently installed badge texture (generated or custom). */
   badgeTexture: THREE.Texture | null;
@@ -1107,12 +1109,15 @@ export function makeExhaust(m: RearMats): THREE.Group {
 }
 
 /** Sidestand on the left + a black crash-guard loop around the engine. */
-export function makeStandAndGuard(m: RearMats): THREE.Group {
+export function makeStandAndGuard(m: RearMats): { group: THREE.Group; sideStand: THREE.Group } {
   const group = new THREE.Group();
 
   // Sidestand: angled leg with a small foot, parked deployed.
-  group.add(tube([-0.12, 0.28, -0.05], [-0.24, 0.0, -0.12], 0.018, m.dark, 8));
-  group.add(box(0.08, 0.02, 0.05, m.dark, -0.25, 0.01, -0.12));
+  const sideStand = new THREE.Group();
+  sideStand.name = 'sideStand';
+  sideStand.add(tube([-0.12, 0.28, -0.05], [-0.24, 0.0, -0.12], 0.018, m.dark, 8));
+  sideStand.add(box(0.08, 0.02, 0.05, m.dark, -0.25, 0.01, -0.12));
+  group.add(sideStand);
 
   // Crash guard: a flattened torus loop hugging the crankcase.
   const guard = sh(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.02, 8, 24), m.dark));
@@ -1123,7 +1128,7 @@ export function makeStandAndGuard(m: RearMats): THREE.Group {
     group.add(tube([side * 0.1, 0.3, 0.05], [side * 0.2, 0.4, 0.05], 0.015, m.dark, 8));
   }
 
-  return group;
+  return { group, sideStand };
 }
 
 /**
@@ -1415,7 +1420,8 @@ export function createMotorcycle(options: MotorcycleOptions = {}): THREE.Group {
   body.add(seatTail);
 
   body.add(makeExhaust({ steel, dark: frameMat, paint, silver }));
-  body.add(makeStandAndGuard({ steel, dark: frameMat, paint, silver }));
+  const stand = makeStandAndGuard({ steel, dark: frameMat, paint, silver });
+  body.add(stand.group);
   body.add(makeSidePanels({ steel, dark: frameMat, paint, silver }, plateSideTex));
 
   // -- PHASE 2 livery ----------------------------------------------------------
@@ -1456,6 +1462,7 @@ export function createMotorcycle(options: MotorcycleOptions = {}): THREE.Group {
     taillight,
     wheelGroups: [frontWheel, rearWheel],
     body,
+    sideStand: stand.sideStand,
     frontWheelRadius: FRONT_OUTER,
     rearWheelRadius: REAR_OUTER,
     // PHASE 2 additions: live-customization registries.
@@ -1512,6 +1519,10 @@ export function updateMotorcycle(
   u.steer.rotation.y = steerAngle;
   const lean = THREE.MathUtils.clamp(-steerAngle * 0.35, -MAX_STEER_LEAN, MAX_STEER_LEAN);
   u.body.rotation.z = lean;
+
+  // Side stand: down when parked, tucked away while moving.
+  const moving = Math.abs(speed) > 0.25;
+  u.sideStand.visible = !moving;
 }
 
 /* -------------------------------------------------------------------------- */

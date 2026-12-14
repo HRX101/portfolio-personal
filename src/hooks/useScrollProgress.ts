@@ -140,10 +140,13 @@ export function scrollToTop(instant = false): void {
 
 /*
  * An additive alternate input for readers whose hands expect game keys: hold
- * W to ride forward, S to ride back. It deliberately does NOT replace or
- * remap the wheel — scroll down stays forward everywhere (page, 2D fallback,
- * anchors, minimap), and both inputs funnel into the same progress value, so
- * the two can never disagree about where the ride is.
+ * S (the physical "down" key) to ride forward, W (the physical "up" key) to
+ * ride back. That matches the wheel and arrow-key direction — down the page is
+ * forward — rather than the usual WASD convention (W forward / S back), which
+ * reads as inverted against the page. It deliberately does NOT replace or remap
+ * the wheel — scroll down stays forward
+ * everywhere (page, 2D fallback, anchors, minimap), and both inputs funnel into
+ * the same progress value, so the two can never disagree about where the ride is.
  *
  * a11y notes, because keyboard input is load-bearing for some readers:
  * - W/S have no native page-scroll meaning, so nothing is hijacked. Arrow
@@ -156,6 +159,19 @@ export function scrollToTop(instant = false): void {
  */
 
 type DriveDir = -1 | 0 | 1;
+
+/**
+ * Maps a physical key to a drive direction.
+ *
+ * W drives forward (toward the next station) and S drives back, matching the
+ * brief's control scheme. Kept pure so the mapping is pinned by unit tests
+ * without needing a DOM or the rAF loop.
+ */
+export function driveKeyForCode(code: string): 'forward' | 'back' | null {
+  if (code === 'KeyW') return 'forward';
+  if (code === 'KeyS') return 'back';
+  return null;
+}
 
 /** Seconds to cross the whole ride with a drive key held. */
 export const KEY_DRIVE_SECONDS = 14;
@@ -229,12 +245,12 @@ export function useKeyDrive(): void {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (typing(event.target)) return;
-      if (event.code === 'KeyW') setKeyDrive('forward', true);
-      else if (event.code === 'KeyS') setKeyDrive('back', true);
+      const which = driveKeyForCode(event.code);
+      if (which) setKeyDrive(which, true);
     };
     const onKeyUp = (event: KeyboardEvent): void => {
-      if (event.code === 'KeyW') setKeyDrive('forward', false);
-      else if (event.code === 'KeyS') setKeyDrive('back', false);
+      const which = driveKeyForCode(event.code);
+      if (which) setKeyDrive(which, false);
     };
     const onBlur = (): void => {
       // Window losing focus swallows keyup: release both or W sticks forever.

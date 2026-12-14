@@ -1,5 +1,6 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import {
+  driveKeyForCode,
   keyDriveStep,
   setKeyDrive,
   getKeyDriveState,
@@ -9,15 +10,27 @@ import {
 /**
  * W/S game-style ride control.
  *
- * Only the pure step and the key-state machine are pinned here: the rAF loop
- * and Lenis retargeting need a browser. The contract that matters — same
- * progress mapping as the wheel, additive, never inverted — lives in
- * `keyDriveStep`.
+ * Only the pure step, the key mapping and the key-state machine are pinned
+ * here: the rAF loop and Lenis retargeting need a browser. The contract that
+ * matters: same progress mapping as the wheel, additive, W forward / S back.
  */
 
 afterEach(() => {
   setKeyDrive('forward', false);
   setKeyDrive('back', false);
+});
+
+describe('driveKeyForCode', () => {
+  it('maps W forward and S back', () => {
+    expect(driveKeyForCode('KeyW')).toBe('forward');
+    expect(driveKeyForCode('KeyS')).toBe('back');
+  });
+
+  it('ignores every other key', () => {
+    expect(driveKeyForCode('KeyA')).toBeNull();
+    expect(driveKeyForCode('ArrowDown')).toBeNull();
+    expect(driveKeyForCode('')).toBeNull();
+  });
 });
 
 describe('keyDriveStep', () => {

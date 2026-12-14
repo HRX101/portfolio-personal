@@ -5,6 +5,7 @@ import { COLORS, LIGHTING } from '../../../config/scene';
 import { createTrackPose, sampleTrack } from '../../../lib/track';
 import { getRide } from '../../../hooks/useScrollProgress';
 import { sampleAtmosphere } from '../../../lib/atmosphere';
+import { getKolkataDayFraction } from '../../../lib/timeOfDay';
 
 /* ========================================================================== */
 /* Sky dome                                                                    */
@@ -35,6 +36,8 @@ const SKY_FRAGMENT = /* glsl */ `
       col = mix(uHorizon, uFog, smoothstep(0.0, 0.35, -h));
     }
     gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -71,7 +74,7 @@ function SkyDome() {
   const geometry = useMemo(() => new THREE.SphereGeometry(900, 32, 20), []);
 
   useFrame(() => {
-    const s = sampleAtmosphere(getRide().t);
+    const s = sampleAtmosphere(getKolkataDayFraction());
     uniforms.uZenith.value.copy(s.skyZenith);
     uniforms.uMid.value.copy(s.skyMid);
     uniforms.uHorizon.value.copy(s.skyHorizon);
@@ -111,7 +114,7 @@ function Lighting({ shadows }: { shadows: boolean }) {
   const aim = useMemo(() => new THREE.Object3D(), []);
 
   useFrame(() => {
-    const s = sampleAtmosphere(getRide().t);
+    const s = sampleAtmosphere(getKolkataDayFraction());
     sampleTrack(getRide().t, pose);
     aim.position.copy(pose.position);
     aim.updateMatrixWorld();
@@ -175,15 +178,15 @@ function Lighting({ shadows }: { shadows: boolean }) {
 /* ========================================================================== */
 
 /**
- * Owns the fog, sky and lights, and retints them every frame from the ride
- * progress. Mounted once near the top of the scene so its useFrame runs before
- * anything that samples the atmosphere.
+ * Owns the fog, sky and lights, and retints them every frame from the current
+ * Kolkata time. Mounted once near the top of the scene so its useFrame runs
+ * before anything that samples the atmosphere.
  */
 export function Atmosphere({ shadows }: { shadows: boolean }) {
   const fog = useMemo(() => new THREE.Fog('#0a0b1c', 70, 460), []);
 
   useFrame(() => {
-    const s = sampleAtmosphere(getRide().t);
+    const s = sampleAtmosphere(getKolkataDayFraction());
     fog.color.copy(s.fog);
     fog.near = s.fogNear;
     fog.far = s.fogFar;

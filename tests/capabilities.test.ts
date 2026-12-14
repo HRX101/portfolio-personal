@@ -61,7 +61,7 @@ describe('decideMode', () => {
     expect(decideMode(true, true, false, false)).toBe('2D');
   });
 
-  it('falls back to 2D for low-end hardware asking to save data', () => {
+  it('falls back to 2D for low-end desktop hardware asking to save data', () => {
     expect(decideMode(true, false, true, true)).toBe('2D');
   });
 
@@ -71,6 +71,16 @@ describe('decideMode', () => {
 
   it('stays 3D on capable hardware with save-data alone', () => {
     expect(decideMode(true, false, true, false)).toBe('3D');
+  });
+
+  it('always attempts 3D on mobile, even with low-end hardware and save-data', () => {
+    expect(decideMode(true, false, true, true, true)).toBe('3D');
+    expect(decideMode(true, false, true, false, true)).toBe('3D');
+  });
+
+  it('still falls back to 2D on mobile without WebGL or with reduced motion', () => {
+    expect(decideMode(false, false, true, true, true)).toBe('2D');
+    expect(decideMode(true, true, true, true, true)).toBe('2D');
   });
 
   it.each(['2D', '3D'] as ExperienceMode[])(

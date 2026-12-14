@@ -358,7 +358,7 @@ export const WORLD_SEED = 20260421;
 /* ========================================================================== */
 
 export interface AtmosphereKey {
-  /** Progress along the ride this palette applies at. */
+  /** Fraction of the Kolkata day this palette applies at (0 = midnight, 0.5 = noon). */
   at: number;
   skyZenith: string;
   skyMid: string;
@@ -366,86 +366,184 @@ export interface AtmosphereKey {
   fog: string;
   fogNear: number;
   fogFar: number;
+  /** Key-light colour: the sun by day, the moon at night. */
   moonColor: string;
   moonIntensity: number;
   hemisphereSky: string;
   hemisphereIntensity: number;
-  /** Ambient tint applied to terrain and mountains at this point in the ride. */
+  /** Ambient tint applied to terrain and mountains at this point in the day. */
   worldTint: string;
   worldTintIntensity: number;
-  /** Star brightness. Dusk starts bright, pre-dawn washes them out. */
+  /** Star brightness. Stars are absent in daylight and full at night. */
   starOpacity: number;
 }
 
 /**
- * Four palettes across the ride: late dusk, deep night, the purple-blue heart of
- * the journey, then a pre-dawn glow. Atmosphere.tsx interpolates every field, so
- * any pair of keyframes produces a continuous gradient with no pops.
+ * Kolkata time-of-day palettes. `Atmosphere.tsx` samples the current Kolkata
+ * clock through `src/lib/timeOfDay.ts` and interpolates every field, so the sky
+ * drifts from black night through a white morning and an orange sunset without
+ * pops. The final key repeats midnight so a day fraction near 1 stays night.
  */
 export const ATMOSPHERE_KEYS: readonly AtmosphereKey[] = [
   {
     at: 0,
-    skyZenith: '#04050d',
-    skyMid: '#1b1b45',
-    skyHorizon: '#4a2a63',
-    fog: '#0a0b1c',
-    fogNear: 70,
-    fogFar: 460,
-    moonColor: '#a8bcff',
-    moonIntensity: 1.5,
-    hemisphereSky: '#4a5aa8',
-    hemisphereIntensity: 0.7,
-    worldTint: '#2a2f66',
+    skyZenith: '#01020a',
+    skyMid: '#050818',
+    skyHorizon: '#0a1230',
+    fog: '#05070f',
+    fogNear: 60,
+    fogFar: 420,
+    moonColor: '#9fb4ff',
+    moonIntensity: 0.9,
+    hemisphereSky: '#25306a',
+    hemisphereIntensity: 0.35,
+    worldTint: '#141a3a',
     worldTintIntensity: 0.18,
     starOpacity: 1,
   },
   {
-    at: 0.34,
-    skyZenith: '#03040a',
-    skyMid: '#120f33',
-    skyHorizon: '#2c1a4f',
-    fog: '#07081a',
-    fogNear: 60,
-    fogFar: 400,
-    moonColor: '#93a8ff',
-    moonIntensity: 1.25,
-    hemisphereSky: '#3a488f',
-    hemisphereIntensity: 0.55,
-    worldTint: '#20265c',
-    worldTintIntensity: 0.12,
-    starOpacity: 1,
-  },
-  {
-    at: 0.62,
-    skyZenith: '#050520',
-    skyMid: '#20154a',
-    skyHorizon: '#54256b',
-    fog: '#0c0a22',
-    fogNear: 66,
+    at: 0.2,
+    skyZenith: '#050a22',
+    skyMid: '#141b45',
+    skyHorizon: '#3a2a5a',
+    fog: '#0a0d20',
+    fogNear: 65,
     fogFar: 430,
-    moonColor: '#c6a8ff',
-    moonIntensity: 1.6,
-    hemisphereSky: '#5b3f9e',
-    hemisphereIntensity: 0.72,
-    worldTint: '#3a2a6b',
+    moonColor: '#b7c4ff',
+    moonIntensity: 0.7,
+    hemisphereSky: '#3a468f',
+    hemisphereIntensity: 0.5,
+    worldTint: '#232a5c',
     worldTintIntensity: 0.2,
     starOpacity: 0.85,
   },
   {
-    at: 1,
-    skyZenith: '#0a1030',
-    skyMid: '#3a2a63',
-    skyHorizon: '#c9567f',
-    fog: '#1a1436',
+    at: 0.27,
+    skyZenith: '#1d2a5a',
+    skyMid: '#7a4a6a',
+    skyHorizon: '#ff9a5a',
+    fog: '#7a4a5a',
+    fogNear: 80,
+    fogFar: 480,
+    moonColor: '#ffd0a0',
+    moonIntensity: 1.2,
+    hemisphereSky: '#b07a8a',
+    hemisphereIntensity: 0.7,
+    worldTint: '#8a5a6a',
+    worldTintIntensity: 0.28,
+    starOpacity: 0.15,
+  },
+  {
+    at: 0.33,
+    skyZenith: '#9cc8ff',
+    skyMid: '#cfe4ff',
+    skyHorizon: '#f5fbff',
+    fog: '#dfeaff',
+    fogNear: 100,
+    fogFar: 560,
+    moonColor: '#fff4e0',
+    moonIntensity: 2.2,
+    hemisphereSky: '#cfe4ff',
+    hemisphereIntensity: 1,
+    worldTint: '#ffffff',
+    worldTintIntensity: 0.05,
+    starOpacity: 0,
+  },
+  {
+    at: 0.5,
+    skyZenith: '#4a9cff',
+    skyMid: '#9ccfff',
+    skyHorizon: '#eaf6ff',
+    fog: '#d7ecff',
+    fogNear: 120,
+    fogFar: 620,
+    moonColor: '#fffdf5',
+    moonIntensity: 2.6,
+    hemisphereSky: '#eaf6ff',
+    hemisphereIntensity: 1.1,
+    worldTint: '#ffffff',
+    worldTintIntensity: 0,
+    starOpacity: 0,
+  },
+  {
+    at: 0.7,
+    skyZenith: '#5aa4f0',
+    skyMid: '#a8d4ff',
+    skyHorizon: '#fff0d0',
+    fog: '#e8f0ff',
+    fogNear: 110,
+    fogFar: 600,
+    moonColor: '#fff0c8',
+    moonIntensity: 2.2,
+    hemisphereSky: '#e8f0ff',
+    hemisphereIntensity: 1,
+    worldTint: '#fff8e8',
+    worldTintIntensity: 0.08,
+    starOpacity: 0,
+  },
+  {
+    at: 0.75,
+    skyZenith: '#2a2a66',
+    skyMid: '#a0506a',
+    skyHorizon: '#ff7a3a',
+    fog: '#8a4a5a',
     fogNear: 90,
     fogFar: 520,
-    moonColor: '#ffc89a',
-    moonIntensity: 2.1,
-    hemisphereSky: '#8f6bb5',
-    hemisphereIntensity: 0.9,
-    worldTint: '#6b4a80',
-    worldTintIntensity: 0.26,
-    starOpacity: 0.35,
+    moonColor: '#ffb070',
+    moonIntensity: 1.6,
+    hemisphereSky: '#c07a6a',
+    hemisphereIntensity: 0.8,
+    worldTint: '#a0606a',
+    worldTintIntensity: 0.25,
+    starOpacity: 0.1,
+  },
+  {
+    at: 0.8,
+    skyZenith: '#0a0a2a',
+    skyMid: '#2a1a4a',
+    skyHorizon: '#6a3a6a',
+    fog: '#1a1430',
+    fogNear: 75,
+    fogFar: 460,
+    moonColor: '#d0b0ff',
+    moonIntensity: 1.1,
+    hemisphereSky: '#5a4a9a',
+    hemisphereIntensity: 0.6,
+    worldTint: '#4a3a6a',
+    worldTintIntensity: 0.22,
+    starOpacity: 0.7,
+  },
+  {
+    at: 0.85,
+    skyZenith: '#01020a',
+    skyMid: '#050818',
+    skyHorizon: '#0a1230',
+    fog: '#05070f',
+    fogNear: 60,
+    fogFar: 420,
+    moonColor: '#9fb4ff',
+    moonIntensity: 0.9,
+    hemisphereSky: '#25306a',
+    hemisphereIntensity: 0.35,
+    worldTint: '#141a3a',
+    worldTintIntensity: 0.18,
+    starOpacity: 1,
+  },
+  {
+    at: 1,
+    skyZenith: '#01020a',
+    skyMid: '#050818',
+    skyHorizon: '#0a1230',
+    fog: '#05070f',
+    fogNear: 60,
+    fogFar: 420,
+    moonColor: '#9fb4ff',
+    moonIntensity: 0.9,
+    hemisphereSky: '#25306a',
+    hemisphereIntensity: 0.35,
+    worldTint: '#141a3a',
+    worldTintIntensity: 0.18,
+    starOpacity: 1,
   },
 ];
 

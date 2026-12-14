@@ -4,9 +4,10 @@ import { ATMOSPHERE_KEYS } from '../config/scene';
 /**
  * Progressive atmosphere.
  *
- * Four palette keyframes are interpolated across the ride so the sky, fog and
- * lighting drift from late dusk to a pre-dawn glow with no visible pops. Every
- * field is lerped, so any pair of keyframes produces a continuous gradient.
+ * Time-of-day keyframes are interpolated from the current Kolkata clock so the
+ * sky, fog and lighting drift from black night through a white morning and an
+ * orange sunset with no visible pops. Every field is lerped, so any pair of
+ * keyframes produces a continuous gradient.
  *
  * The sampler writes into a single reused object: it runs every frame, so it
  * must never allocate.
@@ -66,7 +67,10 @@ function lerpColor(out: THREE.Color, a: string, b: string, k: number): void {
   out.copy(_ca).lerp(_cb, k);
 }
 
-/** Interpolates the keyframes at `t` (0..1) into the reused sample object. */
+/**
+ * Interpolates the time-of-day keyframes at `t` (0..1, midnight to midnight)
+ * into the reused sample object.
+ */
 export function sampleAtmosphere(t: number): AtmosphereSample {
   const keys = ATMOSPHERE_KEYS;
   const clamped = Math.min(Math.max(t, 0), 1);

@@ -21,6 +21,7 @@
     "verify": "npm run typecheck && npm run lint && npm run build",
     "seo": "node scripts/seo.mjs",
     "seo:inject": "node scripts/seo.mjs --inject dist",
+    "resume": "node scripts/resume.mjs",
     "brand": "node scripts/brand-assets.mjs",
     "links": "node scripts/check-links.mjs",
     "prepare": "husky",

@@ -161,6 +161,7 @@ const STAR_RADIUS = 800;
  */
 function Stars({ count }: { count: number }) {
   const pixelRatio = useThree((s) => s.gl.getPixelRatio());
+  const points = useRef<THREE.Points>(null);
 
   const geometry = useMemo(() => {
     const rand = makeRandom(WORLD_SEED + 101);
@@ -224,12 +225,14 @@ function Stars({ count }: { count: number }) {
   );
 
   useFrame((state) => {
+    const opacity = liveStarOpacity.value;
     uniforms.uTime.value = state.clock.elapsedTime;
-    uniforms.uOpacity.value = liveStarOpacity.value;
+    uniforms.uOpacity.value = opacity;
     uniforms.uPixelRatio.value = pixelRatio;
+    if (points.current) points.current.visible = opacity > 0.01;
   });
 
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
+  return <points ref={points} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 /* ========================================================================== */

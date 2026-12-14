@@ -183,21 +183,41 @@ describe('atmosphere keyframes', () => {
     // rather than holding a reference that a later call would overwrite.
     const firstZenith = sampleAtmosphere(0).skyZenith.getHexString();
     const lastHorizon = sampleAtmosphere(1).skyHorizon.getHexString();
+    const last = ATMOSPHERE_KEYS[ATMOSPHERE_KEYS.length - 1];
     expect(firstZenith).toBe(ATMOSPHERE_KEYS[0]?.skyZenith.replace('#', ''));
-    expect(lastHorizon).toBe(ATMOSPHERE_KEYS[3]?.skyHorizon.replace('#', ''));
+    expect(lastHorizon).toBe(last?.skyHorizon.replace('#', ''));
   });
 
   it('interpolates between keys without popping', () => {
     // Consecutive samples must differ by less than the full range, so the
     // transition is continuous rather than a jump.
     let previous = sampleAtmosphere(0);
-    for (let i = 1; i <= 200; i++) {
-      const t = i / 200;
+    for (let i = 1; i <= 400; i++) {
+      const t = i / 400;
       const current = sampleAtmosphere(t);
       const dFog = Math.abs(current.fog.r - previous.fog.r);
       expect(dFog).toBeLessThan(0.05);
       previous = current;
     }
+  });
+
+  it('is starry and dark at night, bright and starless at midday', () => {
+    const night = sampleAtmosphere(0);
+    const nightStars = night.starOpacity;
+    const nightLuminance = night.skyHorizon.getHSL({ h: 0, s: 0, l: 0 }).l;
+
+    const day = sampleAtmosphere(0.5);
+    const dayStars = day.starOpacity;
+    const dayLuminance = day.skyHorizon.getHSL({ h: 0, s: 0, l: 0 }).l;
+
+    expect(nightStars).toBeGreaterThan(0.9);
+    expect(dayStars).toBe(0);
+    expect(dayLuminance).toBeGreaterThan(nightLuminance);
+  });
+
+  it('turns the horizon orange at sunset', () => {
+    const sunset = sampleAtmosphere(0.75).skyHorizon;
+    expect(sunset.r).toBeGreaterThan(sunset.b);
   });
 
   it('returns the reused sample object', () => {

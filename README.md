@@ -1,9 +1,9 @@
 # Hrithik Paul — Portfolio
 
 A scroll-driven 3D portfolio with a complete lightweight 2D fallback. One page,
-two experiences: a Three.js night ride through seven career stations, or the
-same content as a fast document when the device, the network, or the reader
-prefers it.
+two experiences: a Three.js scroll ride through seven career stations with a
+sky that follows the real Kolkata time of day, or the same content as a fast
+document when the device, the network, or the reader prefers it.
 
 ![Portfolio hero placeholder](public/og-image.png)
 
@@ -72,10 +72,11 @@ Requires Node 20.19+ or 22.12+.
 | `verify` | `typecheck && lint && build` — the CI gate |
 | `analyze` | build + full chunk table with gzip sizes |
 | `test` / `test:watch` | vitest unit tests |
-| `test:e2e` | smoke + fallback + phase4 + phase5 + phase6 (Playwright, dev server) |
-| `test:phase6` | Phase 6 resilience acceptance (2D isolation, switching, reduced motion) |
+| `test:e2e` | smoke + fallback + phase4 + phase6 (Playwright, dev server); run `phase5.mjs` separately |
+| `test:phase6` | Phase 6 resilience acceptance (2D isolation, switching, reduced motion, mobile viewports) |
 | `bundle:guard` | fails if 2D regresses (three in 2D chunks, budget >150 KB gz) |
 | `seo` / `seo:inject` | generate SEO files / patch dist URLs (wired as pre/postbuild) |
+| `resume` | regenerate `public/resume.pdf` from `content.ts` (Playwright Chromium) |
 | `brand` | regenerate OG card + favicons from the SVG identity |
 | `links` | external-link audit (rel attrs + live reachability) |
 | `capture` | screenshot helper |
@@ -95,9 +96,9 @@ See `.env.example`. All optional:
 All copy lives in `src/data/content.ts` (`IDENTITY`, `STATIONS`, `SITE_CHROME`,
 `SEO`). Components must not contain their own strings — chrome labels come from
 `SITE_CHROME.ui`, biography from the stations. After editing copy, run
-`npm run build` (regenerates sitemap/manifest) and eyeball `index.html`'s
-`#seo-boot` block, which duplicates the hero/experience/research summaries for
-crawlers — keep it in sync.
+`npm run build` (regenerates sitemap/manifest), run `npm run resume` (regenerates
+the PDF), and eyeball `index.html`'s `#seo-boot` block, which duplicates the
+hero/experience/research summaries for crawlers — keep it in sync.
 
 ### Adding a station
 
@@ -164,8 +165,8 @@ vercel            # preview deployment (share the URL for review)
 vercel --prod     # production (only with the owner's confirmation)
 ```
 
-Then: set `VITE_SITE_URL` if the domain differs, add `public/resume.pdf`
-(required — the Resume button 404s without it), connect the domain
+Then: set `VITE_SITE_URL` if the domain differs, run `npm run resume` to generate
+`public/resume.pdf` (the Resume button 404s without it), connect the domain
 (Vercel dashboard → Settings → Domains; apex A 76.76.21.21 or CNAME), and
 re-run `npm run links`. Notes for Netlify/Cloudflare Pages: same `dist/`
 output; copy the headers/caching from `vercel.json` into `_headers`/`_redirects`

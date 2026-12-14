@@ -673,7 +673,7 @@ export function stationIndexOf(stationId: StationId): number {
 /* -------------------------------------------------------------------------- */
 
 export const SITE_CHROME = {
-  resume: { label: 'Resume', href: '/resume.pdf', note: 'TODO(owner): add public/resume.pdf' },
+  resume: { label: 'Resume', href: '/resume.pdf' },
   skipToContent: 'Skip to content',
   loader: { title: 'Preparing the ride', hint: 'Loading scene assets…' },
   minimap: { label: 'Track minimap', hint: 'Jump to a station' },

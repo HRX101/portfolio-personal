@@ -12,6 +12,7 @@ import { Environment } from './World/Environment';
 import { Props } from './World/Props';
 import { Terrain } from './World/Terrain';
 import { Landmarks } from './Landmarks';
+import { AmbientLife } from './World/AmbientLife';
 
 /**
  * Everything inside the Canvas. The Canvas element itself lives in App.tsx.
@@ -38,6 +39,7 @@ export function Scene({ quality }: { quality: QualitySettings }) {
       <Environment stars={world.stars} haze={world.haze} />
       <Props complexity={world} />
       <Landmarks />
+      <AmbientLife enabled={quality.ambientLife} fps={quality.ambientFps} scale={world.ambientLife} />
       <Track />
       <Bike />
       {/*
