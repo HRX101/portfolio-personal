@@ -13,7 +13,7 @@ import type { CssVars } from '../vars';
 export function ResearchSection({ station }: { station: ResearchStation }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[0.88rem] leading-relaxed text-mist-200">{station.intro}</p>
+      <p className="text-[0.8rem] leading-relaxed text-mist-200 sm:text-[0.88rem]">{station.intro}</p>
 
       <ul className="flex flex-wrap gap-1">
         {station.domainTags.map((tag) => (
@@ -40,12 +40,12 @@ export function ResearchSection({ station }: { station: ResearchStation }) {
                   href={publication.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pointer-events-auto text-[0.85rem] leading-snug text-mist-100 underline decoration-neon-teal/40 underline-offset-4 transition-colors hover:text-neon-teal"
+                  className="pointer-events-auto text-[0.8rem] leading-snug text-mist-100 sm:text-[0.85rem] underline decoration-neon-teal/40 underline-offset-4 transition-colors hover:text-neon-teal"
                 >
                   {publication.title}
                 </a>
               ) : (
-                <span className="text-[0.85rem] leading-snug text-mist-100">
+                <span className="text-[0.8rem] leading-snug text-mist-100 sm:text-[0.85rem]">
                   {publication.title}
                 </span>
               )}
@@ -63,7 +63,7 @@ export function ResearchSection({ station }: { station: ResearchStation }) {
         href={station.scholarLink.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="pointer-events-auto inline-flex w-fit items-center gap-2 rounded-full border border-neon-teal/35 px-4 py-2 font-mono text-[0.66rem] font-semibold tracking-[0.16em] text-neon-teal uppercase transition-colors hover:border-neon-teal hover:bg-neon-teal/10"
+        className="pointer-events-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-neon-teal/35 px-4 py-2 font-mono text-[0.66rem] font-semibold tracking-[0.16em] text-neon-teal uppercase transition-colors hover:border-neon-teal hover:bg-neon-teal/10"
       >
         {/*
           The Scholar link's `icon` key is resolved through the registry at the

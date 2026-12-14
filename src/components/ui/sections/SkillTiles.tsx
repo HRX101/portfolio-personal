@@ -110,7 +110,7 @@ export function SkillTiles({ groups }: { groups: SkillGroup[] }) {
             onMouseEnter={() => setActiveIndex(index)}
             onMouseLeave={() => setActiveIndex(null)}
             aria-label={`${tile.name} — ${tile.groupLabel}: ${tile.detail}`}
-            className="skill-tile rounded-full border px-2.5 py-1 font-mono text-[0.68rem] tracking-wide whitespace-nowrap transition-colors duration-200"
+            className="skill-tile min-h-9 rounded-full border px-2.5 py-1 font-mono text-[0.64rem] tracking-wide whitespace-nowrap transition-colors duration-200 sm:min-h-0 sm:text-[0.68rem]"
           >
             {tile.name}
           </button>

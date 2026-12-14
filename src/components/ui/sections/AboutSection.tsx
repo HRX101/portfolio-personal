@@ -10,9 +10,9 @@ import { SkillTiles } from './SkillTiles';
  */
 export function AboutSection({ station }: { station: AboutStation }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 sm:gap-5">
       {station.paragraphs.map((paragraph) => (
-        <p key={paragraph} className="text-[0.94rem] leading-relaxed text-mist-200">
+        <p key={paragraph} className="text-[0.82rem] leading-relaxed text-mist-200 sm:text-[0.94rem]">
           {paragraph}
         </p>
       ))}

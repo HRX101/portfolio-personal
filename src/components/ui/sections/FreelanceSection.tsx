@@ -5,11 +5,11 @@ import { ProjectCard } from './ProjectCard';
 export function FreelanceSection({ station }: { station: FreelanceStation }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[0.78rem] leading-relaxed text-mist-400">{station.note}</p>
+      <p className="text-[0.72rem] leading-relaxed text-mist-400 sm:text-[0.78rem]">{station.note}</p>
 
-      <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4">
         {station.projects.map((project, index) => (
-          <li key={project.id} className="rounded-lg border border-white/10 bg-ink-950/35 p-3">
+          <li key={project.id} className="rounded-lg border border-white/10 bg-ink-950/35 p-2.5 sm:p-3">
             <ProjectCard project={project} index={index} />
           </li>
         ))}

@@ -19,7 +19,7 @@ export function ExperienceSection({ station }: { station: ExperienceStation }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
-    <ol className="relative flex flex-col gap-5 border-l border-white/12 pl-5">
+    <ol className="relative flex flex-col gap-4 border-l border-white/12 pl-4 sm:gap-5 sm:pl-5">
       {station.roles.map((role) => {
         const open = expanded[role.company] ?? false;
         const collapsible = role.projects.length > COLLAPSED_COUNT;
@@ -89,20 +89,20 @@ function RoleBlock({
         ))}
       </ul>
 
-      <ul className="mt-3 flex flex-col gap-2.5">
+      <ul className="mt-2 flex flex-col gap-2 sm:mt-3 sm:gap-2.5">
         {projects.map((project, projectIndex) => (
           <li
             key={project.name}
             className="stagger-item"
             style={{ '--i': index * 2 + projectIndex + 1 } as CssVars}
           >
-            <p className="text-[0.88rem] leading-snug font-medium text-mist-100">{project.name}</p>
-            <p className="text-[0.8rem] leading-relaxed text-mist-300">{project.summary}</p>
+            <p className="text-[0.82rem] leading-snug font-medium text-mist-100 sm:text-[0.88rem]">{project.name}</p>
+            <p className="text-[0.74rem] leading-relaxed text-mist-300 sm:text-[0.8rem]">{project.summary}</p>
             <ul className="mt-1 flex flex-col gap-0.5">
               {project.highlights.map((highlight) => (
                 <li
                   key={highlight}
-                  className="relative pl-3 text-[0.76rem] leading-relaxed text-mist-400 before:absolute before:top-[0.55em] before:left-0 before:size-1 before:rounded-full before:bg-neon-violet/80"
+                  className="relative pl-3 text-[0.72rem] leading-relaxed text-mist-400 sm:text-[0.76rem] before:absolute before:top-[0.55em] before:left-0 before:size-1 before:rounded-full before:bg-neon-violet/80"
                 >
                   {highlight}
                 </li>
@@ -117,7 +117,7 @@ function RoleBlock({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 font-mono text-[0.64rem] tracking-[0.18em] text-neon-teal uppercase transition-colors hover:text-mist-100"
+          className="pointer-events-auto mt-2 inline-flex min-h-11 items-center gap-1.5 font-mono text-[0.64rem] tracking-[0.18em] text-neon-teal uppercase transition-colors hover:text-mist-100 sm:mt-2.5"
         >
           {open ? (
             <ChevronUp aria-hidden="true" className="size-3.5" strokeWidth={2.5} />

@@ -37,13 +37,13 @@ export function ProjectCard({
           alt={`${project.title} screenshot`}
           loading="lazy"
           decoding="async"
-          className="w-full rounded-md border border-white/10"
+          className="w-full max-h-28 rounded-md border border-white/10 object-cover sm:max-h-none"
         />
       )}
 
-      <p className="text-[0.82rem] leading-relaxed text-mist-300">{project.description}</p>
+      <p className="text-[0.76rem] leading-relaxed text-mist-300 sm:text-[0.82rem]">{project.description}</p>
 
-      <p className="text-[0.75rem] leading-relaxed text-mist-400">{project.role}</p>
+      <p className="text-[0.72rem] leading-relaxed text-mist-400 sm:text-[0.75rem]">{project.role}</p>
 
       <ul className="mt-0.5 flex flex-wrap gap-1">
         {project.tags.map((tag) => (
@@ -61,7 +61,7 @@ export function ProjectCard({
           href={project.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="pointer-events-auto mt-1 inline-flex w-fit items-center gap-1.5 font-mono text-[0.66rem] tracking-[0.16em] text-neon-teal uppercase transition-colors hover:text-mist-100"
+          className="pointer-events-auto mt-1 inline-flex min-h-11 w-fit items-center gap-1.5 font-mono text-[0.66rem] tracking-[0.16em] text-neon-teal uppercase transition-colors hover:text-mist-100"
         >
           <ExternalLink aria-hidden="true" className="size-3.5" strokeWidth={2} />
           {project.linkLabel ?? SITE_CHROME.ui.actions.viewProject}

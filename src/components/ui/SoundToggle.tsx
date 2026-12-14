@@ -88,7 +88,7 @@ export function SoundToggle() {
       aria-pressed={on}
       aria-label={label}
       title={label}
-      className="pointer-events-auto relative grid size-8 place-items-center rounded-full border border-white/12 text-mist-300 transition-colors hover:border-neon-violet/60 hover:text-neon-violet"
+      className="pointer-events-auto relative grid size-11 place-items-center rounded-full border border-white/12 text-mist-300 transition-colors hover:border-neon-violet/60 hover:text-neon-violet"
     >
       <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
       <span className="sr-only">{label}</span>

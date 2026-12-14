@@ -42,7 +42,7 @@ export function ContactSection({ station }: { station: ContactStation }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[0.9rem] leading-relaxed text-mist-200">{station.intro}</p>
+      <p className="text-[0.8rem] leading-relaxed text-mist-200 sm:text-[0.9rem]">{station.intro}</p>
 
       <div className="flex flex-wrap items-center gap-2">
         <a
@@ -57,7 +57,7 @@ export function ContactSection({ station }: { station: ContactStation }) {
             void copyEmail();
           }}
           aria-label={SITE_CHROME.ui.actions.copyEmail}
-          className="pointer-events-auto inline-flex size-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-mist-200 transition-colors hover:border-neon-teal/60 hover:text-neon-teal"
+          className="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-mist-200 transition-colors hover:border-neon-teal/60 hover:text-neon-teal"
         >
           {copyState === 'copied' ? (
             <Check aria-hidden="true" className="size-4" strokeWidth={2.4} />
@@ -86,7 +86,7 @@ export function ContactSection({ station }: { station: ContactStation }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-magnetic=""
-                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 font-mono text-[0.66rem] tracking-[0.14em] text-mist-100 uppercase transition-colors hover:border-neon-violet/60 hover:text-neon-violet"
+                className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 min-h-11 px-3.5 py-2 font-mono text-[0.66rem] tracking-[0.14em] text-mist-100 uppercase transition-colors hover:border-neon-violet/60 hover:text-neon-violet"
               >
                 <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
                 {social.label}
@@ -108,7 +108,7 @@ export function ContactSection({ station }: { station: ContactStation }) {
            */
           onClick={() => scrollToTop()}
           data-magnetic=""
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-neon-teal/35 px-4 py-2 font-mono text-[0.64rem] font-semibold tracking-[0.16em] text-neon-teal uppercase transition-colors hover:border-neon-teal hover:bg-neon-teal/10"
+          className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-neon-teal/35 px-4 py-2 font-mono text-[0.64rem] font-semibold tracking-[0.16em] text-neon-teal uppercase transition-colors hover:border-neon-teal hover:bg-neon-teal/10"
         >
           <RotateCcw aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
           {SITE_CHROME.ui.actions.rideAgain}
