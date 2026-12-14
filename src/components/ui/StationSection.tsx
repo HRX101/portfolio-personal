@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Station } from '../../data/content';
 import { onStationFrame, readActiveStation } from '../../hooks/useActiveStationStore';
 import { useActiveStation } from '../../hooks/useActiveStation';
@@ -21,6 +22,7 @@ export function StationSection({ station, index }: Props) {
   const { activeId } = useActiveStation();
   const isActive = activeId === station.id;
   const writtenRef = useRef<number | undefined>(undefined);
+  const [minimized, setMinimized] = useState(false);
 
   useEffect(
     () =>
@@ -49,10 +51,11 @@ export function StationSection({ station, index }: Props) {
     const section = ref.current;
     if (!section) return;
     setCardTabbable(section, isActive);
-  }, [isActive]);
+  }, [isActive, minimized]);
 
   const alignment =
     index === 0 ? 'justify-center' : index % 2 === 1 ? 'md:justify-start' : 'md:justify-end';
+  const bodyId = `${station.id}-card-body`;
 
   return (
     <section
@@ -67,30 +70,57 @@ export function StationSection({ station, index }: Props) {
       <div
         ref={cardRef}
         data-tilt={isActive ? '' : undefined}
-        className="station-card pointer-events-auto flex w-full max-w-[520px] min-h-0 flex-col rounded-2xl px-4 py-4 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)] md:px-6 md:py-6 max-md:max-h-[calc(100dvh-env(safe-area-inset-top)-5.5rem-env(safe-area-inset-bottom))]"
+        className={`station-card pointer-events-auto flex w-full max-w-[520px] min-h-0 flex-col rounded-2xl px-4 py-4 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)] md:px-6 md:py-6 ${minimized ? 'max-md:max-h-none' : 'max-md:max-h-[calc(100dvh-env(safe-area-inset-top)-5.5rem-env(safe-area-inset-bottom))]'}`}
       >
-        {index !== 0 && (
-          <div className="shrink-0">
-            <p className="font-mono text-[0.58rem] tracking-[0.24em] text-neon-teal uppercase md:text-[0.64rem] md:tracking-[0.32em]">
-              {station.eyebrow}
-            </p>
-            <h2
-              id={`${station.id}-heading`}
-              className="font-display mt-1.5 text-[1.2rem] leading-[1.12] font-semibold tracking-tight text-balance text-mist-100 md:mt-2 md:text-[1.75rem]"
+        {index !== 0 ? (
+          <div className="flex shrink-0 items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[0.58rem] tracking-[0.24em] text-neon-teal uppercase md:text-[0.64rem] md:tracking-[0.32em]">
+                {station.eyebrow}
+              </p>
+              <h2
+                id={`${station.id}-heading`}
+                className="font-display mt-1.5 text-[1.2rem] leading-[1.12] font-semibold tracking-tight text-balance text-mist-100 md:mt-2 md:text-[1.75rem]"
+              >
+                {station.heading}
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-full border border-white/12 bg-white/[0.03] text-mist-200 transition-colors hover:border-neon-teal/50 hover:text-neon-teal md:hidden"
+              aria-label={minimized ? `Expand ${station.navLabel} section` : `Minimize ${station.navLabel} section`}
+              aria-expanded={!minimized}
+              aria-controls={bodyId}
+              onClick={() => setMinimized((v) => !v)}
             >
-              {station.heading}
-            </h2>
-            <div aria-hidden="true" className="hairline mt-2 h-px w-16 md:mt-3 md:w-20" />
+              {minimized ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        ) : (
+          <div className="flex shrink-0 items-start justify-end md:hidden">
+            <button
+              type="button"
+              className="grid size-11 shrink-0 place-items-center rounded-full border border-white/12 bg-white/[0.03] text-mist-200 transition-colors hover:border-neon-teal/50 hover:text-neon-teal"
+              aria-label={minimized ? 'Expand intro section' : 'Minimize intro section'}
+              aria-expanded={!minimized}
+              aria-controls={bodyId}
+              onClick={() => setMinimized((v) => !v)}
+            >
+              {minimized ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+            </button>
           </div>
         )}
 
+        {!minimized && index !== 0 && <div aria-hidden="true" className="hairline mt-2 h-px w-16 shrink-0 md:mt-3 md:w-20" />}
+
         <div
+          id={bodyId}
           data-lenis-prevent
           data-lenis-prevent-wheel
           data-lenis-prevent-touch
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
-          className={`${index === 0 ? '' : 'mt-3 md:mt-4'} min-h-0 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] max-md:touch-pan-y max-md:pb-1`}
+          className={`${index === 0 ? '' : 'mt-3 md:mt-4'} min-h-0 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] max-md:touch-pan-y max-md:pb-1 ${minimized ? 'hidden md:block' : ''}`}
         >
           {renderBody(station)}
         </div>
